@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AWS SAA-C03 Practice Exam</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #1a2129;
+    --panel-2: #222c37;
+    --border: #2d3a47;
+    --text: #e6edf3;
+    --muted: #94a3b8;
+    --accent: #ff9900;
+    --accent-2: #ec7211;
+    --green: #2ea043;
+    --green-bg: #16361f;
+    --red: #f85149;
+    --red-bg: #3a1c1c;
+    --blue: #2f81f7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: linear-gradient(180deg, #161d24, #11161c);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+  }
+  .header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-right: auto;
+  }
+  .brand .logo {
+    background: var(--accent);
+    color: #111;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .stats {
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .stats b { color: var(--text); }
+  .stat-correct b { color: var(--green); }
+  .stat-wrong b { color: var(--red); }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    max-width: 980px;
+    margin: 10px auto 0;
+  }
+  input, select, button {
+    font-family: inherit;
+    font-size: 14px;
+  }
+  .jump input {
+    width: 80px;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 9px;
+  }
+  button {
+    cursor: pointer;
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 12px;
+    transition: background .15s, border-color .15s;
+  }
+  button:hover { background: #2c3946; }
+  button.primary { background: var(--accent); color: #111; border-color: var(--accent-2); font-weight: 600; }
+  button.primary:hover { background: var(--accent-2); }
+  button:disabled { opacity: .4; cursor: default; }
+
+  .search input {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 10px;
+    width: 220px;
+  }
+
+  main {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+  .q-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .q-num {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+  .q-badge {
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+  .q-text {
+    font-size: 15px;
+    margin: 0 0 14px;
+    white-space: pre-wrap;
+  }
+  .options { display: flex; flex-direction: column; gap: 9px; }
+  .opt {
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+    text-align: left;
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 13px;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .opt:hover:not(.locked) { border-color: var(--blue); }
+  .opt .letter {
+    flex: 0 0 auto;
+    font-weight: 700;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .opt.selected { border-color: var(--blue); background: #1c2c40; }
+  .opt.selected .letter { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .opt.correct { border-color: var(--green); background: var(--green-bg); }
+  .opt.correct .letter { background: var(--green); color: #fff; border-color: var(--green); }
+  .opt.wrong { border-color: var(--red); background: var(--red-bg); }
+  .opt.wrong .letter { background: var(--red); color: #fff; border-color: var(--red); }
+  .opt.locked { cursor: default; }
+
+  .submit-row { margin-top: 12px; display: flex; gap: 10px; align-items: center; }
+  .pick-hint { font-size: 12px; color: var(--muted); }
+
+  .result {
+    margin-top: 14px;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+  }
+  .result.ok { background: var(--green-bg); border-color: var(--green); }
+  .result.no { background: var(--red-bg); border-color: var(--red); }
+  .result .verdict { font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .result.ok .verdict { color: #7ee787; }
+  .result.no .verdict { color: #ff9a93; }
+  .result .ans { color: var(--text); margin-bottom: 6px; }
+  .result .exp { color: var(--muted); }
+  .result .exp b { color: var(--text); }
+
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 8px 0 30px;
+    flex-wrap: wrap;
+  }
+  .pager .page-info { color: var(--muted); font-size: 14px; min-width: 120px; text-align: center; }
+
+  .image-note {
+    background: #2a2410;
+    border: 1px solid #5a4a18;
+    color: #e8d8a8;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .no-answer { color: var(--muted); font-style: italic; font-size: 13px; margin-top: 10px; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-row">
+    <div class="brand"><span class="logo">AWS</span> SAA-C03 Practice Exam</div>
+    <div class="stats">
+      <span>Total: <b id="stat-total">0</b></span>
+      <span>Answered: <b id="stat-answered">0</b></span>
+      <span class="stat-correct">Correct: <b id="stat-correct">0</b></span>
+      <span class="stat-wrong">Wrong: <b id="stat-wrong">0</b></span>
+      <span>Score: <b id="stat-score">0%</b></span>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="jump">
+      <span class="pick-hint">Jump to Q#</span>
+      <input id="jump-input" type="number" min="1" placeholder="#" />
+    </div>
+    <button id="jump-btn">Go</button>
+    <div class="search">
+      <input id="search-input" type="text" placeholder="Search questions..." />
+    </div>
+    <select id="filter-select" title="Filter">
+      <option value="all">All questions</option>
+      <option value="unanswered">Unanswered</option>
+      <option value="wrong">Wrong only</option>
+      <option value="correct">Correct only</option>
+    </select>
+    <button id="reset-btn" title="Clear all your saved answers">Reset progress</button>
+  </div>
+</header>
+
+<main>
+  <div id="list"></div>
+  <div class="pager">
+    <button id="prev-btn">&larr; Prev</button>
+    <span class="page-info" id="page-info">Page 1</span>
+    <button id="next-btn">Next &rarr;</button>
+  </div>
+</main>
+
+<footer>
+  Practice tool for AWS Certified Solutions Architect Associate (SAA-C03). Explanations are study guidance &mdash; verify against official AWS docs.
+</footer>
+
+<script src="questions.js"></script>
+<script src="answers.js"></script>
+<script>
+(function () {
+  "use strict";
+  const PER_PAGE = 20;
+  const QUESTIONS = window.QUESTIONS || [];
+  const ANSWERS = window.ANSWERS || {};
+  const STORAGE_KEY = "saa_c03_progress_v1";
+
+  // user state: { number: { picks: ["A"], correct: true } }
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch (e) { state = {}; }
+
+  let page = 0;
+  let filtered = QUESTIONS.slice();
+
+  const listEl = document.getElementById("list");
+  const pageInfoEl = document.getElementById("page-info");
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function normAnswer(a) {
+    if (a == null) return [];
+    return Array.isArray(a) ? a.slice().sort() : [a];
+  }
+
+  function getAnswer(num) {
+    const entry = ANSWERS[num];
+    if (!entry) return null;
+    return { answer: normAnswer(entry.a !== undefined ? entry.a : entry.answer),
+             explanation: entry.e !== undefined ? entry.e : entry.explanation };
+  }
+
+  function updateStats() {
+    let answered = 0, correct = 0, wrong = 0;
+    Object.keys(state).forEach(function (k) {
+      if (state[k] && state[k].picks && state[k].picks.length) {
+        answered++;
+        if (state[k].correct) correct++; else wrong++;
+      }
+    });
+    document.getElementById("stat-total").textContent = QUESTIONS.length;
+    document.getElementById("stat-answered").textContent = answered;
+    document.getElementById("stat-correct").textContent = correct;
+    document.getElementById("stat-wrong").textContent = wrong;
+    document.getElementById("stat-score").textContent =
+      answered ? Math.round((correct / answered) * 100) + "%" : "0%";
+  }
+
+  function applyFilter() {
+    const f = document.getElementById("filter-select").value;
+    const term = document.getElementById("search-input").value.trim().toLowerCase();
+    filtered = QUESTIONS.filter(function (q) {
+      const st = state[q.number];
+      const answered = st && st.picks && st.picks.length;
+      if (f === "unanswered" && answered) return false;
+      if (f === "wrong" && !(answered && !st.correct)) return false;
+      if (f === "correct" && !(answered && st.correct)) return false;
+      if (term) {
+        const hay = (q.question + " " + Object.values(q.options || {}).join(" ")).toLowerCase();
+        if (hay.indexOf(term) === -1 && String(q.number) !== term) return false;
+      }
+      return true;
+    });
+    page = 0;
+    render();
+  }
+
+  function totalPages() {
+    return Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  }
+
+  function render() {
+    listEl.innerHTML = "";
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="card">No questions match your filter.</div>';
+      pageInfoEl.textContent = "0 results";
+      updatePager();
+      updateStats();
+      return;
+    }
+    const start = page * PER_PAGE;
+    const slice = filtered.slice(start, start + PER_PAGE);
+    slice.forEach(function (q) { listEl.appendChild(renderCard(q)); });
+    pageInfoEl.textContent = "Page " + (page + 1) + " / " + totalPages() +
+      "  (Q" + slice[0].number + "–Q" + slice[slice.length - 1].number + ")";
+    updatePager();
+    updateStats();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function updatePager() {
+    document.getElementById("prev-btn").disabled = page <= 0;
+    document.getElementById("next-btn").disabled = page >= totalPages() - 1;
+  }
+
+  function renderCard(q) {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.id = "q-" + q.number;
+
+    const pick = q.pick || 1;
+    const ansData = getAnswer(q.number);
+    const st = state[q.number] || null;
+    const locked = !!(st && st.picks && st.picks.length);
+
+    const head = document.createElement("div");
+    head.className = "q-head";
+    head.innerHTML = '<span class="q-num">Question #' + q.number + '</span>' +
+      (pick > 1 ? '<span class="q-badge">Choose ' + (pick === 2 ? "TWO" : "THREE") + '</span>' : '');
+    card.appendChild(head);
+
+    const qt = document.createElement("p");
+    qt.className = "q-text";
+    qt.textContent = q.question;
+    card.appendChild(qt);
+
+    if (q.imageBased) {
+      const note = document.createElement("div");
+      note.className = "image-note";
+      note.textContent = "This question's answer options are images in the source PDF and could not be extracted as text. See the explanation below for the correct approach.";
+      card.appendChild(note);
+      if (ansData) card.appendChild(buildResult(q, ansData, null, true));
+      return card;
+    }
+
+    const optsWrap = document.createElement("div");
+    optsWrap.className = "options";
+    const letters = Object.keys(q.options).sort();
+    const correctSet = ansData ? ansData.answer : [];
+
+    let currentPicks = locked ? st.picks.slice() : [];
+
+    letters.forEach(function (L) {
+      const btn = document.createElement("button");
+      btn.className = "opt";
+      btn.dataset.letter = L;
+      btn.innerHTML = '<span class="letter">' + L + '</span><span class="otext"></span>';
+      btn.querySelector(".otext").textContent = q.options[L];
+      optsWrap.appendChild(btn);
+
+      btn.addEventListener("click", function () {
+        if (card.dataset.locked === "1") return;
+        if (pick === 1) {
+          currentPicks = [L];
+          grade();
+        } else {
+          const i = currentPicks.indexOf(L);
+          if (i >= 0) currentPicks.splice(i, 1);
+          else {
+            if (currentPicks.length >= pick) currentPicks.shift();
+            currentPicks.push(L);
+          }
+          refreshSelected();
+        }
+      });
+    });
+    card.appendChild(optsWrap);
+
+    function refreshSelected() {
+      optsWrap.querySelectorAll(".opt").forEach(function (b) {
+        b.classList.toggle("selected", currentPicks.indexOf(b.dataset.letter) >= 0);
+      });
+    }
+
+    let submitRow = null;
+    if (pick > 1 && !locked) {
+      submitRow = document.createElement("div");
+      submitRow.className = "submit-row";
+      const sbtn = document.createElement("button");
+      sbtn.className = "primary";
+      sbtn.textContent = "Submit answer";
+      sbtn.addEventListener("click", function () {
+        if (currentPicks.length !== pick) {
+          alert("Please select exactly " + pick + " options.");
+          return;
+        }
+        grade();
+      });
+      const hint = document.createElement("span");
+      hint.className = "pick-hint";
+      hint.textContent = "Select " + pick + " options, then submit.";
+      submitRow.appendChild(sbtn);
+      submitRow.appendChild(hint);
+      card.appendChild(submitRow);
+    }
+
+    function lockUI(picks, isCorrect) {
+      card.dataset.locked = "1";
+      if (submitRow) submitRow.remove();
+      optsWrap.querySelectorAll(".opt").forEach(function (b) {
+        b.classList.add("locked");
+        b.classList.remove("selected");
+        const L = b.dataset.letter;
+        const isCorrectOpt = correctSet.indexOf(L) >= 0;
+        const isPicked = picks.indexOf(L) >= 0;
+        if (ansData) {
+          if (isCorrectOpt) b.classList.add("correct");
+          if (isPicked && !isCorrectOpt) b.classList.add("wrong");
+        } else if (isPicked) {
+          b.classList.add("selected");
+        }
+      });
+      const old = card.querySelector(".result, .no-answer");
+      if (old) old.remove();
+      card.appendChild(buildResult(q, ansData, picks, isCorrect));
+    }
+
+    function grade() {
+      let isCorrect = null;
+      if (ansData && ansData.answer.length) {
+        const a = currentPicks.slice().sort().join(",");
+        const b = ansData.answer.slice().sort().join(",");
+        isCorrect = a === b;
+      }
+      state[q.number] = { picks: currentPicks.slice(), correct: isCorrect };
+      saveState();
+      lockUI(currentPicks, isCorrect);
+      updateStats();
+    }
+
+    if (locked) {
+      lockUI(st.picks, st.correct);
+    } else {
+      refreshSelected();
+    }
+
+    return card;
+  }
+
+  function buildResult(q, ansData, picks, isCorrect) {
+    if (!ansData) {
+      const n = document.createElement("div");
+      n.className = "no-answer";
+      n.textContent = "Answer key for this question is not available yet.";
+      return n;
+    }
+    const div = document.createElement("div");
+    const showVerdict = isCorrect !== null && !q.imageBased;
+    div.className = "result " + (isCorrect ? "ok" : "no");
+    if (!showVerdict) div.className = "result";
+
+    let html = "";
+    if (showVerdict) {
+      html += '<div class="verdict">' + (isCorrect ? "&#10003; Correct!" : "&#10007; Incorrect") + '</div>';
+    }
+    html += '<div class="ans">Correct answer: <b>' + ansData.answer.join(", ") + '</b></div>';
+    if (ansData.explanation) {
+      html += '<div class="exp"><b>Why:</b> ' + escapeHtml(ansData.explanation) + '</div>';
+    }
+    div.innerHTML = html;
+    return div;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c];
+    });
+  }
+
+  function jumpTo(num) {
+    num = parseInt(num, 10);
+    if (isNaN(num)) return;
+    const idx = filtered.findIndex(function (q) { return q.number === num; });
+    if (idx === -1) {
+      // reset filter to all and try again
+      document.getElementById("filter-select").value = "all";
+      document.getElementById("search-input").value = "";
+      filtered = QUESTIONS.slice();
+      const idx2 = filtered.findIndex(function (q) { return q.number === num; });
+      if (idx2 === -1) { alert("Question #" + num + " not found."); return; }
+      page = Math.floor(idx2 / PER_PAGE);
+      render();
+      highlight(num);
+      return;
+    }
+    page = Math.floor(idx / PER_PAGE);
+    render();
+    highlight(num);
+  }
+
+  function highlight(num) {
+    setTimeout(function () {
+      const el = document.getElementById("q-" + num);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        el.style.transition = "box-shadow .3s";
+        el.style.boxShadow = "0 0 0 2px var(--accent)";
+        setTimeout(function () { el.style.boxShadow = ""; }, 1500);
+      }
+    }, 60);
+  }
+
+  // Events
+  document.getElementById("prev-btn").addEventListener("click", function () {
+    if (page > 0) { page--; render(); }
+  });
+  document.getElementById("next-btn").addEventListener("click", function () {
+    if (page < totalPages() - 1) { page++; render(); }
+  });
+  document.getElementById("jump-btn").addEventListener("click", function () {
+    jumpTo(document.getElementById("jump-input").value);
+  });
+  document.getElementById("jump-input").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") jumpTo(this.value);
+  });
+  document.getElementById("filter-select").addEventListener("change", applyFilter);
+  let searchTimer = null;
+  document.getElementById("search-input").addEventListener("input", function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(applyFilter, 250);
+  });
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    if (confirm("Clear all your saved answers and scores?")) {
+      state = {};
+      saveState();
+      render();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
